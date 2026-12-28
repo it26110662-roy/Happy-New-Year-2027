@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy New Year 2027</title>
+
+    <!-- خطوط أنيقة مع بدائل محلية للعمل حتى بدون إنترنت -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #030612;
+            font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* لوحة الرسم الرئيسية بملء الشاشة */
+        #scene {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+            cursor: crosshair;
+        }
+
+        /* حاوية التهنئة العلوية الثابتة */
+        #greeting {
+            position: fixed;
+            top: 10px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            pointer-events: none;
+            z-index: 10;
+            padding: 0 10px;
+            box-sizing: border-box;
+            opacity: 0;
+            transform: translateY(-10px) scale(0.97);
+            transition: opacity 1.1s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #greeting.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .happy-text {
+            font-family: 'Great Vibes', 'Brush Script MT', 'Segoe Script', cursive;
+            font-size: clamp(2.1rem, 6.2vw, 4.4rem);
+            font-weight: 400;
+            color: #ffe066;
+            line-height: 1.5;
+            padding: 0.12em 0.45em;
+            overflow: visible;
+            white-space: nowrap;
+            direction: ltr;
+            text-shadow:
+                0 0 10px rgba(255, 224, 102, 0.85),
+                0 0 24px rgba(255, 196, 0, 0.55),
+                0 0 42px rgba(245, 158, 11, 0.38);
+        }
+
+        .year-text {
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+            font-size: clamp(1.3rem, 3.2vw, 2.2rem);
+            font-weight: 700;
+            color: #fff4b8;
+            letter-spacing: 0.32em;
+            padding-left: 0.32em;
+            margin-top: -0.25em;
+            line-height: 1.2;
+            direction: ltr;
+            text-shadow:
+                0 0 10px rgba(255, 244, 184, 0.9),
+                0 0 22px rgba(255, 200, 50, 0.6),
+                0 0 38px rgba(245, 158, 11, 0.35);
+        }
+
+        /* شريط الأدوات السفلي الثابت */
+        #bottom-dock {
+            position: fixed;
+            bottom: max(12px, env(safe-area-inset-bottom, 12px));
+            left: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            z-index: 20;
+            pointer-events: none;
+            padding: 0 8px;
+            box-sizing: border-box;
+        }
+
+        /* رسالة التنبيه المؤقتة */
+        #toast {
+            max-width: 92vw;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: rgba(15, 25, 45, 0.92);
+            border: 1px solid rgba(255, 215, 100, 0.55);
+            color: #fff4c2;
+            font-size: clamp(0.72rem, 2vw, 0.84rem);
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+            pointer-events: none;
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* نص التلميح */
+        .hint {
+            color: rgba(240, 244, 255, 0.78);
+            font-size: clamp(0.68rem, 1.9vw, 0.84rem);
+            text-align: center;
+            line-height: 1.4;
+            padding: 0 8px;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+        }
+
+        /* شريط الأزرار الزجاجي */
+        #controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            pointer-events: auto;
+            max-width: 96vw;
+            padding: 6px 8px;
+            border-radius: 24px;
+            background: rgba(8, 16, 32, 0.52);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+        }
+
+        #controls-bar button {
+            appearance: none;
+            -webkit-appearance: none;
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+            padding: 7px 12px;
+            font-size: clamp(0.72rem, 2vw, 0.86rem);
+            font-weight: 600;
+            background: rgba(15, 25, 45, 0.72);
+            border: 1px solid rgba(255, 215, 100, 0.35);
+            color: #f8f5ea;
+            border-radius: 999px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        #controls-bar button:hover {
+            background: rgba(30, 48, 82, 0.88);
+            border-color: rgba(255, 224, 102, 0.72);
+            transform: translateY(-1px);
+        }
+
+        #controls-bar button:active {
+            transform: scale(0.95);
+        }
+
+        /* توهج ذهبي نابض أثناء تشغيل الموسيقى */
+        #btn-music.playing {
+            background: rgba(180, 125, 18, 0.42);
+            border-color: rgba(255, 224, 102, 0.92);
+            color: #fff6c2;
+            animation: musicGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes musicGlow {
+            0%, 100% {
+                box-shadow: 0 0 8px rgba(255, 215, 100, 0.45);
+            }
+            50% {
+                box-shadow: 0 0 18px rgba(255, 224, 102, 0.85);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ملف موسيقى الخلفية مع مسارات بديلة آمنة -->
+    <audio id="bg-music" loop preload="metadata" playsinline webkit-playsinline>
+        <source src="music.mp3" type="audio/mpeg">
+        <source src="last-christmas.mp3" type="audio/mpeg">
+        <source src="Wham_ - Last Christmas (Lyrics)(MP3_160K).mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- لوحة الرسم الرئيسية -->
+    <canvas id="scene"></canvas>
+
+    <!-- حاوية التهنئة العلوية -->
+    <header id="greeting">
+        <div class="happy-text">Happy New Year</div>
+        <div class="year-text">2027</div>
+    </header>
+
+    <!-- شريط التحكم السفلي الثابت -->
+    <div id="bottom-dock">
+        <div id="toast" role="status" aria-live="polite"></div>
+        <div class="hint">اضغط على الشجرة لإضافة الزينة • اضغط على النجمة لعرض كبير • اضغط بالسماء للألعاب النارية ✨</div>
+        <nav id="controls-bar" aria-label="أدوات التحكم">
+            <button type="button" id="btn-replay">🔄 إعادة الرسم</button>
+            <button type="button" id="btn-lights">💡 تغيير الألوان</button>
+            <button type="button" id="btn-fireworks">🎆 ألعاب نارية</button>
+            <button type="button" id="btn-snow">❄️ الثلج: خفيف</button>
+            <button type="button" id="btn-music">🔇 تشغيل الموسيقى</button>
+            <button type="button" id="btn-sfx">💥 صوت الألعاب: يعمل</button>
+        </nav>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            function init() {
+                var canvas = document.getElementById('scene');
+                if (!canvas) {
+                    return;
+                }
+                var ctx = canvas.getContext('2d');
+                if (!ctx) {
+                    return;
+                }
+
+                // مراجع عناصر الواجهة
+                var greetingEl = document.getElementById('greeting');
+                var bottomDockEl = document.getElementById('bottom-dock');
+                var toastEl = document.getElementById('toast');
+
+                var btnReplay = document.getElementById('btn-replay');
+                var btnLights = document.getElementById('btn-lights');
+                var btnFireworks = document.getElementById('btn-fireworks');
+                var btnSnow = document.getElementById('btn-snow');
+                var btnMusic = document.getElementById('btn-music');
+                var btnSfx = document.getElementById('btn-sfx');
+                var bgMusic = document.getElementById('bg-music');
+
+                // ألوان أضواء الشجرة
+                var LIGHT_PALETTES = [
+                    ['#fff3b0', '#ffd700', '#ffb703', '#fde047'], // Warm Gold
+                    ['#ff4d6d', '#ffd166', '#06d6a0', '#4cc9f0', '#c77dff'], // Multicolor
+                    ['#ffffff', '#e0f2fe', '#7dd3fc', '#38bdf8'], // Icy Blue/White
+                    ['#ef4444', '#dc2626', '#ffd700', '#fde047'] // Red & Gold
+                ];
+
+                // أوضاع الثلج
+                var SNOW_MODES = [
+                    { label: '❄️ الثلج: خفيف', count: 60, speed: 0.9 },
+                    { label: '❄️ الثلج: كثيف', count: 165, speed: 1.45 },
+                    { label: '❄️ الثلج: متوقف', count: 0, speed: 0 }
+                ];
+
+                // ألوان كرات الزينة التي يضيفها المستخدم
+                var BAUBLE_COLORS = [
+                    { main: '#ef4444', dark: '#7f1d1d' },
+                    { main: '#f59e0b', dark: '#78350f' },
+                    { main: '#38bdf8', dark: '#0c4a6e' },
+                    { main: '#ec4899', dark: '#831843' },
+                    { main: '#a78bfa', dark: '#4c1d95' },
+                    { main: '#e2e8f0', dark: '#475569' }
+                ];
+
+                // حالة التطبيق
+                var w = window.innerWidth || document.documentElement.clientWidth || 1024;
+                var h = window.innerHeight || document.documentElement.clientHeight || 768;
+                var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                var animTime = 0;
+                var lastFrameTime = performance.now();
+                var clock = 0;
+                var greetingRevealed = false;
+                var openingBurstFired = false;
+
+                var paletteIndex = 0;
+                var snowModeIndex = 0;
+                var sfxEnabled = true;
+                var userInteracted = false;
+
+                // كائن هندسة الشجرة
+                var layout = {
+                    cx: w / 2,
+                    starY: h * 0.25,
+                    starRadius: 20,
+                    treeTopY: h * 0.28,
+                    foliageHeight: h * 0.45,
+                    maxHalfWidth: 140,
+                    trunkTopY: h * 0.73,
+                    trunkBottomY: h * 0.80,
+                    trunkWidth: 26,
+                    tiers: 6
+                };
+
+                // مصفوفات العناصر
+                var stars = [];
+                var snowflakes = [];
+                var fairyLights = [];
+                var baubles = [];
+                var rockets = [];
+                var particles = [];
+
+                // مؤقت رسالة التنبيه
+                var toastTimer = null;
+                function showToast(message) {
+                    if (!toastEl) {
+                        return;
+                    }
+                    toastEl.textContent = message;
+                    toastEl.classList.add('show');
+                    if (toastTimer) {
+                        clearTimeout(toastTimer);
+                    }
+                    toastTimer = setTimeout(function () {
+                        toastEl.classList.remove('show');
+                    }, 5000);
+                }
+
+                // =========================================================
+                // نظام الصوت (Web Audio API للألعاب النارية + عنصر <audio>)
+                // =========================================================
+                var audioCtx = null;
+                var masterGain = null;
+                var noiseBuffer = null;
+                var audioUnlocked = false;
+
+                function enablePlaybackSession() {
+                    try {
+                        if (navigator.audioSession && 'type' in navigator.audioSession) {
+                            navigator.audioSession.type = 'playback';
+                        }
+                    } catch (err) {
+                        // تجاهل إذا لم يدعم المتصفح audioSession
+                    }
+                }
+
+                function ensureAudioContext() {
+                    try {
+                        enablePlaybackSession();
+                        var AudioCtor = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioCtor) {
+                            return null;
+                        }
+                        if (!audioCtx) {
+                            audioCtx = new AudioCtor();
+                            masterGain = audioCtx.createGain();
+                            masterGain.gain.value = 0.42;
+
+                            try {
+                                var compressor = audioCtx.createDynamicsCompressor();
+                                compressor.threshold.value = -16;
+                                compressor.ratio.value = 6;
+                                masterGain.connect(compressor);
+                                compressor.connect(audioCtx.destination);
+                            } catch (compErr) {
+                                masterGain.connect(audioCtx.destination);
+                            }
+
+                            var len = Math.floor(audioCtx.sampleRate * 1.2);
+                            noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+                            var data = noiseBuffer.getChannelData(0);
+                            for (var i = 0; i < len; i++) {
+                                data[i] = Math.random() * 2 - 1;
+                            }
+                        }
+                        if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+                            audioCtx.resume().catch(function () {});
+                        }
+                        return audioCtx;
+                    } catch (err) {
+                        return null;
+                    }
+                }
+
+                function unlockAudio() {
+                    userInteracted = true;
+                    try {
+                        var ac = ensureAudioContext();
+                        if (!ac) {
+                            return;
+                        }
+                        if (!audioUnlocked) {
+                            audioUnlocked = true;
+                            var silentBuffer = ac.createBuffer(1, 1, 22050);
+                            var silentSource = ac.createBufferSource();
+                            silentSource.buffer = silentBuffer;
+                            silentSource.connect(ac.destination);
+                            silentSource.start(0);
+                        }
+                    } catch (err) {
+                        // منع أي خطأ صوتي من التأثير على الصفحة
+                    }
+                }
+
+                function canPlaySfx() {
+                    if (!sfxEnabled || !userInteracted || !audioCtx || !masterGain || !noiseBuffer) {
+                        return false;
+                    }
+                    try {
+                        if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+                            audioCtx.resume().catch(function () {});
+                        }
+                        return audioCtx.state === 'running';
+                    } catch (err) {
+                        return false;
+                    }
+                }
+
+                function playLaunchSound() {
+                    if (!canPlaySfx()) {
+                        return;
+                    }
+                    try {
+                        var now = audioCtx.currentTime;
+                        var dur = 0.28 + Math.random() * 0.12;
+
+                        var src = audioCtx.createBufferSource();
+                        src.buffer = noiseBuffer;
+
+                        var filter = audioCtx.createBiquadFilter();
+                        filter.type = 'bandpass';
+                        filter.frequency.setValueAtTime(480, now);
+                        filter.frequency.exponentialRampToValueAtTime(1750, now + dur);
+                        filter.Q.value = 2.4;
+
+                        var gain = audioCtx.createGain();
+                        gain.gain.setValueAtTime(0.001, now);
+                        gain.gain.linearRampToValueAtTime(0.14, now + 0.05);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+                        src.connect(filter);
+                        filter.connect(gain);
+                        gain.connect(masterGain);
+
+                        src.start(now);
+                        src.stop(now + dur + 0.02);
+                    } catch (err) {
+                        // تجاهل أخطاء الصوت
+                    }
+                }
+
+                function playCrackleSound(startTime) {
+                    if (!canPlaySfx()) {
+                        return;
+                    }
+                    try {
+                        for (var i = 0; i < 3; i++) {
+                            var offset = 0.14 + i * 0.11 + Math.random() * 0.07;
+                            var t = startTime + offset;
+                            var dur = 0.03 + Math.random() * 0.025;
+
+                            var pop = audioCtx.createBufferSource();
+                            pop.buffer = noiseBuffer;
+
+                            var hp = audioCtx.createBiquadFilter();
+                            hp.type = 'highpass';
+                            hp.frequency.setValueAtTime(2100 + Math.random() * 1400, t);
+
+                            var gain = audioCtx.createGain();
+                            gain.gain.setValueAtTime(0.001, t);
+                            gain.gain.linearRampToValueAtTime(0.09, t + 0.005);
+                            gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+                            pop.connect(hp);
+                            hp.connect(gain);
+                            gain.connect(masterGain);
+
+                            pop.start(t, Math.random() * 0.4, dur + 0.01);
+                        }
+                    } catch (err) {
+                        // تجاهل أخطاء الصوت
+                    }
+                }
+
+                function playExplosionSound() {
+                    if (!canPlaySfx()) {
+                        return;
+                    }
+                    try {
+                        var now = audioCtx.currentTime;
+                        var pitchJitter = 0.9 + Math.random() * 0.25;
+                        var volJitter = 0.85 + Math.random() * 0.25;
+
+                        // دوي منخفض عميق
+                        var thump = audioCtx.createOscillator();
+                        thump.type = 'sine';
+                        thump.frequency.setValueAtTime(130 * pitchJitter, now);
+                        thump.frequency.exponentialRampToValueAtTime(32, now + 0.28);
+
+                        var thumpGain = audioCtx.createGain();
+                        thumpGain.gain.setValueAtTime(0.001, now);
+                        thumpGain.gain.linearRampToValueAtTime(0.45 * volJitter, now + 0.014);
+                        thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+
+                        thump.connect(thumpGain);
+                        thumpGain.connect(masterGain);
+                        thump.start(now);
+                        thump.stop(now + 0.35);
+
+                        // انفجار ضوضاء دافئ
+                        var noise = audioCtx.createBufferSource();
+                        noise.buffer = noiseBuffer;
+
+                        var lp = audioCtx.createBiquadFilter();
+                        lp.type = 'lowpass';
+                        lp.frequency.setValueAtTime(900 * pitchJitter, now);
+                        lp.frequency.exponentialRampToValueAtTime(180, now + 0.46);
+
+                        var noiseGain = audioCtx.createGain();
+                        noiseGain.gain.setValueAtTime(0.001, now);
+                        noiseGain.gain.linearRampToValueAtTime(0.38 * volJitter, now + 0.018);
+                        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+
+                        noise.connect(lp);
+                        lp.connect(noiseGain);
+                        noiseGain.connect(masterGain);
+                        noise.start(now);
+                        noise.stop(now + 0.5);
+
+                        playCrackleSound(now);
+                    } catch (err) {
+                        // تجاهل أخطاء الصوت
+                    }
+                }
+
+                // =========================================================
+                // حساب الأبعاد الديناميكية للشجرة
+                // =========================================================
+                function computeLayout() {
+                    w = window.innerWidth || document.documentElement.clientWidth || 1024;
+                    h = window.innerHeight || document.documentElement.clientHeight || 768;
+                    dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                    canvas.width = Math.floor(w * dpr);
+                    canvas.height = Math.floor(h * dpr);
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                    var greetingBottom = h * 0.20;
+                    var dockTop = h * 0.84;
+
+                    if (greetingEl) {
+                        var gRect = greetingEl.getBoundingClientRect();
+                        if (gRect && gRect.bottom > 0) {
+                            greetingBottom = gRect.bottom;
+                        }
+                    }
+                    if (bottomDockEl) {
+                        var dRect = bottomDockEl.getBoundingClientRect();
+                        if (dRect && dRect.top > 0) {
+                            dockTop = dRect.top;
+                        }
+                    }
+
+                    var safeTop = Math.max(greetingBottom + 18, h * 0.18);
+                    var safeBottom = Math.min(dockTop - 14, h * 0.86);
+                    var availableHeight = Math.max(safeBottom - safeTop, 160);
+
+                    var starRadius = Math.max(14, Math.min(26, availableHeight * 0.068));
+                    var trunkHeight = Math.max(24, Math.min(48, availableHeight * 0.12));
+                    var starSpace = starRadius * 2 + 6;
+                    var foliageHeight = Math.max(105, availableHeight - trunkHeight - starSpace);
+
+                    layout.cx = w / 2;
+                    layout.starRadius = starRadius;
+                    layout.starY = safeTop + starRadius + 6;
+                    layout.treeTopY = layout.starY + starRadius * 0.62;
+                    layout.foliageHeight = foliageHeight;
+                    layout.trunkTopY = layout.treeTopY + foliageHeight;
+                    layout.trunkBottomY = layout.trunkTopY + trunkHeight;
+                    layout.trunkWidth = Math.max(18, Math.min(34, trunkHeight * 0.62));
+                    layout.maxHalfWidth = Math.max(58, Math.min(foliageHeight * 0.48, w * 0.38, 220));
+                    layout.tiers = 6;
+                }
+
+                // تهيئة النجوم في الخلفية
+                function initStars() {
+                    stars = [];
+                    var count = Math.min(130, Math.max(40, Math.floor((w * h) / 9000)));
+                    for (var i = 0; i < count; i++) {
+                        stars.push({
+                            x: Math.random() * w,
+                            y: Math.random() * h * 0.9,
+                            r: Math.random() * 1.6 + 0.35,
+                            phase: Math.random() * Math.PI * 2,
+                            speed: 0.9 + Math.random() * 1.8
+                        });
+                    }
+                }
+
+                // تهيئة الثلج
+                function createFlake(randomY) {
+                    var mode = SNOW_MODES[snowModeIndex];
+                    return {
+                        x: Math.random() * w,
+                        y: randomY ? Math.random() * h : -10,
+                        r: Math.random() * 2.4 + 0.8,
+                        vy: (Math.random() * 34 + 22) * (mode.speed || 1),
+                        drift: (Math.random() - 0.5) * 18,
+                        phase: Math.random() * Math.PI * 2,
+                        alpha: Math.random() * 0.55 + 0.25
+                    };
+                }
+
+                function syncSnow() {
+                    var target = SNOW_MODES[snowModeIndex].count;
+                    while (snowflakes.length < target) {
+                        snowflakes.push(createFlake(snowflakes.length < target * 0.85));
+                    }
+                    if (snowflakes.length > target) {
+                        snowflakes.length = target;
+                    }
+                }
+
+                // تهيئة مواقع أضواء الشجرة (نسبية كي تبقى في مكانها عند تغيير حجم الشاشة)
+                function initFairyLights() {
+                    fairyLights = [];
+                    var count = 48;
+                    for (var i = 0; i < count; i++) {
+                        var v = 0.08 + (i / (count - 1)) * 0.86;
+                        var u = Math.sin(i * 2.39996) * 0.82;
+                        fairyLights.push({
+                            u: u,
+                            v: v,
+                            colorIdx: i % 5,
+                            phase: Math.random() * Math.PI * 2,
+                            size: 2.3 + Math.random() * 1.7
+                        });
+                    }
+                    fairyLights.sort(function (a, b) {
+                        return b.v - a.v;
+                    });
+                }
+
+                function relToScreen(u, v) {
+                    var y = layout.treeTopY + v * layout.foliageHeight;
+                    var halfW = layout.maxHalfWidth * Math.pow(Math.max(0.02, v), 0.92);
+                    return {
+                        x: layout.cx + u * halfW,
+                        y: y
+                    };
+                }
+
+                function clamp01(val) {
+                    if (val < 0) return 0;
+                    if (val > 1) return 1;
+                    return val;
+                }
+
+                function easeOutCubic(t) {
+                    return 1 - Math.pow(1 - t, 3);
+                }
+
+                // =========================================================
+                // الجسيمات والألعاب النارية
+                // =========================================================
+                function spawnSparkles(x, y, count, colors, speedScale) {
+                    var palette = colors || ['#ffe066', '#ffffff', '#fbbf24'];
+                    var scale = speedScale || 1;
+                    for (var i = 0; i < count; i++) {
+                        var angle = Math.random() * Math.PI * 2;
+                        var speed = (Math.random() * 90 + 25) * scale;
+                        particles.push({
+                            x: x,
+                            y: y,
+                            vx: Math.cos(angle) * speed,
+                            vy: Math.sin(angle) * speed,
+                            life: 1,
+                            decay: 1.0 + Math.random() * 0.9,
+                            size: Math.random() * 2.4 + 1.0,
+                            color: palette[Math.floor(Math.random() * palette.length)],
+                            gravity: 36,
+                            drag: 0.97
+                        });
+                    }
+                    if (particles.length > 520) {
+                        particles.splice(0, particles.length - 520);
+                    }
+                }
+
+                function launchFirework(targetX, targetY) {
+                    var startX = targetX + (Math.random() - 0.5) * 90;
+                    var startY = h + 6;
+                    var hue = Math.floor(Math.random() * 360);
+                    var duration = 0.52 + Math.random() * 0.14;
+                    rockets.push({
+                        x: startX,
+                        y: startY,
+                        sx: startX,
+                        sy: startY,
+                        tx: targetX,
+                        ty: targetY,
+                        t: 0,
+                        duration: duration,
+                        hue: hue,
+                        trail: []
+                    });
+                    playLaunchSound();
+                }
+
+                function explodeFirework(x, y, hue) {
+                    playExplosionSound();
+                    var count = 46 + Math.floor(Math.random() * 18);
+                    var colors = [
+                        'hsl(' + hue + ', 100%, 66%)',
+                        'hsl(' + ((hue + 40) % 360) + ', 100%, 72%)',
+                        '#fff6c2',
+                        '#ffffff'
+                    ];
+                    for (var i = 0; i < count; i++) {
+                        var angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+                        var speed = 75 + Math.random() * 165;
+                        particles.push({
+                            x: x,
+                            y: y,
+                            vx: Math.cos(angle) * speed,
+                            vy: Math.sin(angle) * speed,
+                            life: 1,
+                            decay: 0.65 + Math.random() * 0.45,
+                            size: Math.random() * 2.5 + 1.1,
+                            color: colors[Math.floor(Math.random() * colors.length)],
+                            gravity: 95,
+                            drag: 0.96
+                        });
+                    }
+                }
+
+                function launchVolley(count) {
+                    for (var i = 0; i < count; i++) {
+                        (function (idx) {
+                            setTimeout(function () {
+                                var tx = w * (0.14 + Math.random() * 0.72);
+                                var ty = h * (0.14 + Math.random() * 0.34);
+                                launchFirework(tx, ty);
+                            }, idx * 240);
+                        })(i);
+                    }
+                }
+
+                // =========================================================
+                // دوال الرسم (Canvas 2D القياسية فقط)
+                // =========================================================
+                function drawSky() {
+                    var grad = ctx.createLinearGradient(0, 0, 0, h);
+                    grad.addColorStop(0, '#030612');
+                    grad.addColorStop(0.55, '#091529');
+                    grad.addColorStop(1, '#122038');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, w, h);
+
+                    // توهج ناعم/شفق خفيف خلف الشجرة
+                    var aura = ctx.createRadialGradient(
+                        layout.cx, layout.treeTopY + layout.foliageHeight * 0.52, 10,
+                        layout.cx, layout.treeTopY + layout.foliageHeight * 0.52, Math.max(120, layout.foliageHeight * 0.95)
+                    );
+                    aura.addColorStop(0, 'rgba(16, 185, 129, 0.16)');
+                    aura.addColorStop(0.45, 'rgba(56, 189, 248, 0.08)');
+                    aura.addColorStop(1, 'rgba(3, 6, 18, 0)');
+                    ctx.fillStyle = aura;
+                    ctx.fillRect(0, 0, w, h);
+
+                    // النجوم المتلألئة
+                    for (var i = 0; i < stars.length; i++) {
+                        var s = stars[i];
+                        var alpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(clock * s.speed + s.phase));
+                        ctx.fillStyle = 'rgba(255, 250, 230, ' + alpha.toFixed(3) + ')';
+                        ctx.beginPath();
+                        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                function drawGroundAndTrunk(p) {
+                    if (p <= 0) {
+                        return;
+                    }
+                    var e = easeOutCubic(p);
+
+                    // تلة ثلجية منحنية أسفل الشجرة
+                    ctx.save();
+                    ctx.globalAlpha = e;
+                    var moundW = layout.maxHalfWidth * 0.92;
+                    var moundY = layout.trunkBottomY;
+                    var moundGrad = ctx.createRadialGradient(
+                        layout.cx, moundY, 8,
+                        layout.cx, moundY + 10, moundW
+                    );
+                    moundGrad.addColorStop(0, 'rgba(241, 245, 249, 0.85)');
+                    moundGrad.addColorStop(0.55, 'rgba(203, 213, 225, 0.45)');
+                    moundGrad.addColorStop(1, 'rgba(148, 163, 184, 0)');
+                    ctx.fillStyle = moundGrad;
+                    ctx.beginPath();
+                    ctx.ellipse(layout.cx, moundY + 2, moundW, 18, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+
+                    // جذع الشجرة يُرسم للأعلى
+                    var fullH = layout.trunkBottomY - layout.trunkTopY;
+                    var curH = fullH * e;
+                    var tx = layout.cx - layout.trunkWidth / 2;
+                    var ty = layout.trunkBottomY - curH;
+
+                    var tGrad = ctx.createLinearGradient(tx, ty, tx + layout.trunkWidth, ty);
+                    tGrad.addColorStop(0, '#3b2314');
+                    tGrad.addColorStop(0.42, '#7c4a2a');
+                    tGrad.addColorStop(1, '#2a170c');
+
+                    ctx.fillStyle = tGrad;
+                    ctx.beginPath();
+                    ctx.moveTo(tx, layout.trunkBottomY + 2);
+                    ctx.lineTo(tx + layout.trunkWidth, layout.trunkBottomY + 2);
+                    ctx.lineTo(tx + layout.trunkWidth, ty + 3);
+                    ctx.quadraticCurveTo(tx + layout.trunkWidth, ty, tx + layout.trunkWidth - 3, ty);
+                    ctx.lineTo(tx + 3, ty);
+                    ctx.quadraticCurveTo(tx, ty, tx, ty + 3);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                function drawPineTiers(p) {
+                    if (p <= 0) {
+                        return;
+                    }
+                    var tiers = layout.tiers;
+                    var progressScaled = p * tiers;
+
+                    for (var i = 0; i < tiers; i++) {
+                        var tp = clamp01(progressScaled - i);
+                        if (tp <= 0) {
+                            continue;
+                        }
+                        var ease = easeOutCubic(tp);
+
+                        var vBottom = 1 - (i / tiers) * 0.80;
+                        var vTop = Math.max(0, vBottom - (1 / tiers) * 1.48);
+
+                        var yBottom = layout.treeTopY + vBottom * layout.foliageHeight;
+                        var yTop = layout.treeTopY + vTop * layout.foliageHeight;
+                        var targetHalfW = layout.maxHalfWidth * Math.pow(Math.max(0.02, vBottom), 0.92);
+
+                        var halfW = targetHalfW * ease;
+                        var curTopY = yBottom - (yBottom - yTop) * ease;
+
+                        ctx.save();
+                        var leafGrad = ctx.createLinearGradient(layout.cx, curTopY, layout.cx, yBottom);
+                        leafGrad.addColorStop(0, '#10b981');
+                        leafGrad.addColorStop(0.55, '#047857');
+                        leafGrad.addColorStop(1, '#064e3b');
+
+                        ctx.fillStyle = leafGrad;
+                        ctx.beginPath();
+                        ctx.moveTo(layout.cx, curTopY);
+                        ctx.quadraticCurveTo(layout.cx + halfW * 0.56, curTopY + (yBottom - curTopY) * 0.58, layout.cx + halfW, yBottom);
+                        ctx.quadraticCurveTo(layout.cx + halfW * 0.5, yBottom + 11 * ease, layout.cx, yBottom + 4 * ease);
+                        ctx.quadraticCurveTo(layout.cx - halfW * 0.5, yBottom + 11 * ease, layout.cx - halfW, yBottom);
+                        ctx.quadraticCurveTo(layout.cx - halfW * 0.56, curTopY + (yBottom - curTopY) * 0.58, layout.cx, curTopY);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        // طبقة ثلج خفيفة على أطراف الأغصان
+                        ctx.strokeStyle = 'rgba(236, 253, 245, 0.55)';
+                        ctx.lineWidth = 2.2;
+                        ctx.beginPath();
+                        ctx.moveTo(layout.cx + halfW, yBottom);
+                        ctx.quadraticCurveTo(layout.cx + halfW * 0.5, yBottom + 11 * ease, layout.cx, yBottom + 4 * ease);
+                        ctx.quadraticCurveTo(layout.cx - halfW * 0.5, yBottom + 11 * ease, layout.cx - halfW, yBottom);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                }
+
+                function drawGarland(p) {
+                    if (p <= 0) {
+                        return;
+                    }
+                    var steps = 96;
+                    var maxStep = Math.floor(steps * clamp01(p));
+                    if (maxStep < 2) {
+                        return;
+                    }
+
+                    ctx.save();
+                    ctx.beginPath();
+                    for (var i = 0; i <= maxStep; i++) {
+                        var t = i / steps;
+                        var v = 0.93 - t * 0.83;
+                        var halfW = layout.maxHalfWidth * Math.pow(Math.max(0.02, v), 0.92) * 0.88;
+                        var gx = layout.cx + Math.sin(t * Math.PI * 5.2) * halfW;
+                        var gy = layout.treeTopY + v * layout.foliageHeight + Math.cos(t * Math.PI * 5.2) * 6;
+                        if (i === 0) {
+                            ctx.moveTo(gx, gy);
+                        } else {
+                            ctx.lineTo(gx, gy);
+                        }
+                    }
+
+                    ctx.strokeStyle = '#ffd700';
+                    ctx.lineWidth = 3.2;
+                    ctx.lineCap = 'round';
+                    ctx.shadowColor = '#fbbf24';
+                    ctx.shadowBlur = 12;
+                    ctx.stroke();
+
+                    ctx.strokeStyle = 'rgba(255, 251, 235, 0.82)';
+                    ctx.lineWidth = 1.1;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                function drawFairyLights(p) {
+                    if (p <= 0) {
+                        return;
+                    }
+                    var visibleCount = Math.floor(fairyLights.length * clamp01(p));
+                    var palette = LIGHT_PALETTES[paletteIndex];
+
+                    ctx.save();
+                    for (var i = 0; i < visibleCount; i++) {
+                        var light = fairyLights[i];
+                        var pos = relToScreen(light.u, light.v);
+                        var color = palette[light.colorIdx % palette.length];
+                        var twinkle = 0.55 + 0.45 * Math.sin(clock * 3.2 + light.phase);
+
+                        // هالة دائرية ناعمة
+                        ctx.globalAlpha = 0.24 * twinkle;
+                        ctx.fillStyle = color;
+                        ctx.beginPath();
+                        ctx.arc(pos.x, pos.y, light.size * 2.8, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        // المصباح المتوهج
+                        ctx.globalAlpha = 0.95;
+                        ctx.fillStyle = color;
+                        ctx.beginPath();
+                        ctx.arc(pos.x, pos.y, light.size, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        // لمعة بيضاء مركزية
+                        ctx.globalAlpha = 0.9 * twinkle;
+                        ctx.fillStyle = '#ffffff';
+                        ctx.beginPath();
+                        ctx.arc(pos.x, pos.y, light.size * 0.4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+
+                function drawBaubles(dt) {
+                    for (var i = 0; i < baubles.length; i++) {
+                        var b = baubles[i];
+                        if (b.scale < 1) {
+                            b.scale = Math.min(1, b.scale + dt * 5.2);
+                        }
+                        var pos = relToScreen(b.u, b.v);
+                        var r = b.r * easeOutCubic(b.scale);
+
+                        ctx.save();
+                        // حلقة التعليق الذهبية الصغيرة
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.fillRect(pos.x - 2.5, pos.y - r - 3, 5, 4);
+
+                        // كرة لامعة بتدرج نصف قطري
+                        var grad = ctx.createRadialGradient(
+                            pos.x - r * 0.35, pos.y - r * 0.35, r * 0.12,
+                            pos.x, pos.y, r
+                        );
+                        grad.addColorStop(0, '#ffffff');
+                        grad.addColorStop(0.28, b.main);
+                        grad.addColorStop(1, b.dark);
+
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+
+                function drawStar(p) {
+                    if (p <= 0) {
+                        return;
+                    }
+                    var ease = easeOutCubic(clamp01(p));
+                    var cx = layout.cx;
+                    var cy = layout.starY;
+                    var outerR = layout.starRadius * (0.25 + 0.75 * ease);
+                    var innerR = outerR * 0.45;
+
+                    ctx.save();
+                    // هالة ذهبية خلف النجمة
+                    var halo = ctx.createRadialGradient(cx, cy, 2, cx, cy, outerR * 2.8);
+                    halo.addColorStop(0, 'rgba(255, 240, 145, ' + (0.55 * ease).toFixed(3) + ')');
+                    halo.addColorStop(0.5, 'rgba(255, 200, 30, ' + (0.22 * ease).toFixed(3) + ')');
+                    halo.addColorStop(1, 'rgba(255, 200, 30, 0)');
+                    ctx.fillStyle = halo;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, outerR * 2.8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // أشعة ضوئية دوارة ناعمة
+                    if (ease > 0.6) {
+                        ctx.save();
+                        ctx.translate(cx, cy);
+                        ctx.rotate(clock * 0.45);
+                        ctx.strokeStyle = 'rgba(254, 240, 138, 0.28)';
+                        ctx.lineWidth = 1.6;
+                        for (var r = 0; r < 8; r++) {
+                            var ang = (r * Math.PI) / 4;
+                            ctx.beginPath();
+                            ctx.moveTo(Math.cos(ang) * outerR * 0.65, Math.sin(ang) * outerR * 0.65);
+                            ctx.lineTo(Math.cos(ang) * outerR * 1.9, Math.sin(ang) * outerR * 1.9);
+                            ctx.stroke();
+                        }
+                        ctx.restore();
+                    }
+
+                    // نجمة خماسية متوهجة
+                    ctx.beginPath();
+                    for (var i = 0; i < 10; i++) {
+                        var angle = -Math.PI / 2 + (i * Math.PI) / 5;
+                        var rad = i % 2 === 0 ? outerR : innerR;
+                        var sx = cx + Math.cos(angle) * rad;
+                        var sy = cy + Math.sin(angle) * rad;
+                        if (i === 0) {
+                            ctx.moveTo(sx, sy);
+                        } else {
+                            ctx.lineTo(sx, sy);
+                        }
+                    }
+                    ctx.closePath();
+
+                    var starGrad = ctx.createRadialGradient(cx, cy, 1, cx, cy, outerR);
+                    starGrad.addColorStop(0, '#ffffff');
+                    starGrad.addColorStop(0.45, '#ffe066');
+                    starGrad.addColorStop(1, '#f59e0b');
+                    ctx.fillStyle = starGrad;
+                    ctx.shadowColor = '#ffd700';
+                    ctx.shadowBlur = 18;
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#fff9c4';
+                    ctx.lineWidth = 1.6;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                function drawSnow(dt) {
+                    if (snowflakes.length === 0) {
+                        return;
+                    }
+                    ctx.save();
+                    ctx.fillStyle = '#ffffff';
+                    for (var i = 0; i < snowflakes.length; i++) {
+                        var f = snowflakes[i];
+                        f.y += f.vy * dt;
+                        f.x += (f.drift + Math.sin(clock * 1.4 + f.phase) * 14) * dt;
+
+                        if (f.y > h + 8) {
+                            f.y = -8;
+                            f.x = Math.random() * w;
+                        }
+                        if (f.x > w + 8) {
+                            f.x = -8;
+                        }
+                        if (f.x < -8) {
+                            f.x = w + 8;
+                        }
+
+                        ctx.globalAlpha = f.alpha;
+                        ctx.beginPath();
+                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+
+                function drawFireworksAndParticles(dt) {
+                    // الصواريخ الصاعدة
+                    for (var i = rockets.length - 1; i >= 0; i--) {
+                        var r = rockets[i];
+                        r.t += dt;
+                        var progress = clamp01(r.t / r.duration);
+                        var ease = 1 - Math.pow(1 - progress, 2);
+
+                        r.x = r.sx + (r.tx - r.sx) * ease;
+                        r.y = r.sy + (r.ty - r.sy) * ease;
+                        r.trail.push({ x: r.x, y: r.y });
+                        if (r.trail.length > 8) {
+                            r.trail.shift();
+                        }
+
+                        ctx.save();
+                        ctx.strokeStyle = 'hsl(' + r.hue + ', 100%, 76%)';
+                        ctx.lineWidth = 2.4;
+                        ctx.beginPath();
+                        for (var j = 0; j < r.trail.length; j++) {
+                            if (j === 0) {
+                                ctx.moveTo(r.trail[j].x, r.trail[j].y);
+                            } else {
+                                ctx.lineTo(r.trail[j].x, r.trail[j].y);
+                            }
+                        }
+                        ctx.stroke();
+                        ctx.restore();
+
+                        if (progress >= 1) {
+                            explodeFirework(r.tx, r.ty, r.hue);
+                            rockets.splice(i, 1);
+                        }
+                    }
+
+                    // جسيمات الشرار والغبار الذهبي
+                    for (var k = particles.length - 1; k >= 0; k--) {
+                        var pt = particles[k];
+                        pt.vx *= Math.pow(pt.drag, dt * 60);
+                        pt.vy *= Math.pow(pt.drag, dt * 60);
+                        pt.vy += pt.gravity * dt;
+                        pt.x += pt.vx * dt;
+                        pt.y += pt.vy * dt;
+                        pt.life -= pt.decay * dt;
+
+                        if (pt.life <= 0) {
+                            particles.splice(k, 1);
+                            continue;
+                        }
+
+                        ctx.save();
+                        ctx.globalAlpha = clamp01(pt.life);
+                        ctx.fillStyle = pt.color;
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, pt.size * pt.life, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+
+                // =========================================================
+                // حلقة الرسم الرئيسية
+                // =========================================================
+                function frame(now) {
+                    var dt = (now - lastFrameTime) / 1000;
+                    lastFrameTime = now;
+                    if (dt > 0.05) {
+                        dt = 0.05;
+                    }
+                    if (dt < 0) {
+                        dt = 0.016;
+                    }
+
+                    clock += dt;
+                    animTime += dt;
+
+                    // حساب تقدم كل مرحلة زمنية
+                    var trunkP = clamp01(animTime / 0.6);
+                    var tiersP = clamp01((animTime - 0.6) / 2.1);
+                    var garlandP = clamp01((animTime - 2.7) / 1.0);
+                    var lightsP = clamp01((animTime - 3.7) / 0.8);
+                    var starP = clamp01((animTime - 4.5) / 0.6);
+
+                    if (animTime >= 5.1 && !greetingRevealed) {
+                        greetingRevealed = true;
+                        if (greetingEl) {
+                            greetingEl.classList.add('visible');
+                        }
+                        if (!openingBurstFired) {
+                            openingBurstFired = true;
+                            launchVolley(3);
+                        }
+                    }
+
+                    drawSky();
+                    drawGroundAndTrunk(trunkP);
+                    drawPineTiers(tiersP);
+                    drawGarland(garlandP);
+                    drawFairyLights(lightsP);
+                    drawBaubles(dt);
+                    drawStar(starP);
+                    drawFireworksAndParticles(dt);
+                    drawSnow(dt);
+
+                    requestAnimationFrame(frame);
+                }
+
+                // =========================================================
+                // التفاعل مع النقر واللمس والأزرار
+                // =========================================================
+                function handleCanvasTap(clientX, clientY) {
+                    unlockAudio();
+                    var rect = canvas.getBoundingClientRect();
+                    var x = clientX - rect.left;
+                    var y = clientY - rect.top;
+
+                    // 1. النقر قرب النجمة -> عرض ألعاب نارية كبير
+                    var starDist = Math.hypot(x - layout.cx, y - layout.starY);
+                    if (animTime >= 4.5 && starDist < layout.starRadius * 2.2) {
+                        spawnSparkles(layout.cx, layout.starY, 28, ['#ffe066', '#ffffff', '#f59e0b'], 1.3);
+                        launchVolley(6);
+                        return;
+                    }
+
+                    // 2. النقر داخل الشجرة -> إضافة كرة زينة لامعة
+                    if (animTime >= 1.2 && y >= layout.treeTopY && y <= layout.trunkTopY) {
+                        var v = (y - layout.treeTopY) / Math.max(1, layout.foliageHeight);
+                        var halfW = layout.maxHalfWidth * Math.pow(Math.max(0.02, v), 0.92);
+                        if (Math.abs(x - layout.cx) <= halfW) {
+                            var u = (x - layout.cx) / Math.max(1, halfW);
+                            var pick = BAUBLE_COLORS[Math.floor(Math.random() * BAUBLE_COLORS.length)];
+                            baubles.push({
+                                u: u,
+                                v: v,
+                                r: 7 + Math.random() * 4,
+                                main: pick.main,
+                                dark: pick.dark,
+                                scale: 0.05
+                            });
+                            spawnSparkles(x, y, 14, [pick.main, '#ffffff', '#ffe066'], 0.85);
+                            return;
+                        }
+                    }
+
+                    // 3. النقر في أي مكان بالسماء -> إطلاق لعبة نارية
+                    launchFirework(x, y);
+                }
+
+                if (window.PointerEvent) {
+                    canvas.addEventListener('pointerdown', function (e) {
+                        handleCanvasTap(e.clientX, e.clientY);
+                    });
+                } else {
+                    canvas.addEventListener('click', function (e) {
+                        handleCanvasTap(e.clientX, e.clientY);
+                    });
+                }
+
+                // غبار نجوم يتبع حركة المؤشر أو السحب
+                var lastTrailTime = 0;
+                function handlePointerMove(clientX, clientY) {
+                    var now = performance.now();
+                    if (now - lastTrailTime > 36) {
+                        lastTrailTime = now;
+                        var rect = canvas.getBoundingClientRect();
+                        spawnSparkles(clientX - rect.left, clientY - rect.top, 1, ['#ffe066', '#ffffff', '#7dd3fc'], 0.35);
+                    }
+                }
+
+                canvas.addEventListener('pointermove', function (e) {
+                    handlePointerMove(e.clientX, e.clientY);
+                });
+
+                // 1. إعادة الرسم
+                if (btnReplay) {
+                    btnReplay.addEventListener('click', function () {
+                        unlockAudio();
+                        animTime = 0;
+                        greetingRevealed = false;
+                        openingBurstFired = false;
+                        baubles = [];
+                        if (greetingEl) {
+                            greetingEl.classList.remove('visible');
+                        }
+                    });
+                }
+
+                // 2. تغيير ألوان الأضواء
+                if (btnLights) {
+                    btnLights.addEventListener('click', function () {
+                        unlockAudio();
+                        paletteIndex = (paletteIndex + 1) % LIGHT_PALETTES.length;
+                    });
+                }
+
+                // 3. إطلاق ألعاب نارية
+                if (btnFireworks) {
+                    btnFireworks.addEventListener('click', function () {
+                        unlockAudio();
+                        launchVolley(4);
+                    });
+                }
+
+                // 4. تغيير كثافة الثلج
+                if (btnSnow) {
+                    btnSnow.addEventListener('click', function () {
+                        unlockAudio();
+                        snowModeIndex = (snowModeIndex + 1) % SNOW_MODES.length;
+                        btnSnow.textContent = SNOW_MODES[snowModeIndex].label;
+                        syncSnow();
+                    });
+                }
+
+                // 5. تشغيل/إيقاف موسيقى الخلفية
+                function setMusicUiPlaying(isPlaying) {
+                    if (!btnMusic) {
+                        return;
+                    }
+                    if (isPlaying) {
+                        btnMusic.textContent = '🔊 إيقاف الموسيقى';
+                        btnMusic.classList.add('playing');
+                    } else {
+                        btnMusic.textContent = '🔇 تشغيل الموسيقى';
+                        btnMusic.classList.remove('playing');
+                    }
+                }
+
+                if (btnMusic) {
+                    btnMusic.addEventListener('click', function () {
+                        unlockAudio();
+                        if (!bgMusic) {
+                            return;
+                        }
+                        if (!bgMusic.paused) {
+                            try {
+                                bgMusic.pause();
+                            } catch (err) {
+                                // تجاهل
+                            }
+                            setMusicUiPlaying(false);
+                            return;
+                        }
+
+                        try {
+                            bgMusic.volume = 0.78;
+                            var playPromise = bgMusic.play();
+                            if (playPromise && typeof playPromise.then === 'function') {
+                                playPromise.then(function () {
+                                    setMusicUiPlaying(true);
+                                }).catch(function () {
+                                    setMusicUiPlaying(false);
+                                    showToast('لم يُعثر على ملف الصوت — أعد تسمية الأغنية إلى music.mp3 وضعها في نفس مجلد الصفحة');
+                                });
+                            } else {
+                                setMusicUiPlaying(true);
+                            }
+                        } catch (err) {
+                            setMusicUiPlaying(false);
+                            showToast('لم يُعثر على ملف الصوت — أعد تسمية الأغنية إلى music.mp3 وضعها في نفس مجلد الصفحة');
+                        }
+                    });
+                }
+
+                // 6. تشغيل/كتم صوت الألعاب النارية
+                if (btnSfx) {
+                    btnSfx.addEventListener('click', function () {
+                        unlockAudio();
+                        sfxEnabled = !sfxEnabled;
+                        btnSfx.textContent = sfxEnabled ? '💥 صوت الألعاب: يعمل' : '🔇 صوت الألعاب: صامت';
+                    });
+                }
+
+                // تحديث الأبعاد عند تغيير حجم الشاشة
+                window.addEventListener('resize', function () {
+                    computeLayout();
+                    initStars();
+                });
+
+                // البدء الفوري
+                computeLayout();
+                initStars();
+                initFairyLights();
+                syncSnow();
+                lastFrameTime = performance.now();
+                requestAnimationFrame(frame);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
